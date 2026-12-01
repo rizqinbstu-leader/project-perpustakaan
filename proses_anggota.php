@@ -5,15 +5,16 @@ NIM   : 250202028
 -->
 
 <?php
-// proses_anggota.php - Memvalidasi data form, lalu menyimpannya dengan INSERT
+// proses_edit.php - Memvalidasi data form edit, lalu menyimpannya dengan UPDATE
 
 // Halaman ini hanya boleh dibuka melalui pengiriman form (POST)
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
-    header("Location: form_anggota.php");
+    header("Location: data.php");
     exit;
 }
 
 // 1. Ambil data dan bersihkan spasi di awal/akhir
+$id            = isset($_POST["id"])            ? (int) $_POST["id"]            : 0;
 $no_anggota    = isset($_POST["no_anggota"])    ? trim($_POST["no_anggota"])    : "";
 $nama_lengkap  = isset($_POST["nama_lengkap"])  ? trim($_POST["nama_lengkap"])  : "";
 $email         = isset($_POST["email"])         ? trim($_POST["email"])         : "";
@@ -24,6 +25,11 @@ $alamat        = isset($_POST["alamat"])        ? trim($_POST["alamat"])        
 // 2. Validasi di sisi server
 $daftar_jenis = array("Mahasiswa", "Dosen", "Tenaga Kependidikan");
 $errors = array();
+
+// ID: wajib dan valid
+if ($id <= 0) {
+    $errors[] = "ID anggota tidak valid.";
+}
 
 // Nomor anggota: wajib, hanya angka, maksimal 15 digit
 if (empty($no_anggota)) {
@@ -71,22 +77,23 @@ if (empty($alamat)) {
     $errors[] = "Alamat tidak boleh kosong.";
 }
 
-// 3. Bila semua data valid, simpan ke database
+// 3. Bila semua data valid, simpan perubahan ke database
 $berhasil = false;
 $pesan_db = "";
 
 if (empty($errors)) {
     require_once "koneksi.php";
 
-    $sql = "INSERT INTO anggota "
-         . "(no_anggota, nama_lengkap, email, no_hp, jenis_anggota, alamat) "
-         . "VALUES (?, ?, ?, ?, ?, ?)";
+    $sql = "UPDATE anggota SET "
+         . "no_anggota = ?, nama_lengkap = ?, email = ?, "
+         . "no_hp = ?, jenis_anggota = ?, alamat = ? "
+         . "WHERE id = ?";
     $stmt = mysqli_prepare($koneksi, $sql);
 
     if ($stmt) {
         mysqli_stmt_bind_param(
-            $stmt, "ssssss",
-            $no_anggota, $nama_lengkap, $email, $no_hp, $jenis_anggota, $alamat
+            $stmt, "ssssssi",
+            $no_anggota, $nama_lengkap, $email, $no_hp, $jenis_anggota, $alamat, $id
         );
 
         if (mysqli_stmt_execute($stmt)) {
@@ -100,9 +107,9 @@ if (empty($errors)) {
     }
     mysqli_close($koneksi);
 
-    // 4. Bila berhasil, kembali ke form dengan notifikasi
+    // 4. Bila berhasil, kembali ke halaman data dengan notifikasi
     if ($berhasil) {
-        header("Location: form_anggota.php?status=sukses");
+        header("Location: data.php?status=sukses");
         exit;
     }
 }
@@ -111,7 +118,7 @@ if (empty($errors)) {
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<title>Hasil Penyimpanan Data</title>
+<title>Hasil Perubahan Data</title>
 <style>
     body { font-family: Arial, sans-serif; margin: 40px; }
     h1 { color: #1f3864; }
@@ -123,7 +130,7 @@ if (empty($errors)) {
 <?php if (!empty($errors)) { ?>
 
     <h1>Data Tidak Valid</h1>
-    <p class="gagal">Data belum dapat disimpan. Perbaiki kesalahan:</p>
+    <p class="gagal">Data belum dapat diperbarui. Perbaiki kesalahan:</p>
     <ul>
         <?php foreach ($errors as $pesan) { ?>
             <li><?php echo htmlspecialchars($pesan); ?></li>
@@ -132,8 +139,8 @@ if (empty($errors)) {
 
 <?php } else { ?>
 
-    <h1>Data Gagal Disimpan</h1>
-    <p class="gagal">Terjadi kesalahan saat menyimpan data ke database.</p>
+    <h1>Data Gagal Diperbarui</h1>
+    <p class="gagal">Terjadi kesalahan saat memperbarui data ke database.</p>
     <p>Pesan dari MySQL: <?php echo htmlspecialchars($pesan_db); ?></p>
 
 <?php } ?>

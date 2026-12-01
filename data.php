@@ -14,9 +14,40 @@ $jumlah = mysqli_num_rows($hasil);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Data PHP</title>
+    <style>
+        h1 { color: #1f3864; }
+
+        table {
+            border-collapse: collapse;
+        }
+
+        th {
+            padding: 12px;
+            text-align: center;
+            border: 1px solid black;
+        }
+
+        tr,
+        td {
+            padding: 12px;
+            border: 1px solid black;
+            text-align: left;
+        }
+
+        .inline {
+            display: inline;
+        }
+
+        .tombol a {
+            text-decoration: none;
+            color: black;
+        }
+    </style>
 </head>
 <body>
-    <table border="1">
+    <h1>Data PHP</h1>
+
+    <table>
         <tr> 
             <th>No</th><th>No Anggota</th><th>Nama Lengkap</th><th>Email</th><th>Nomor Hp</th><th>Jenis Anggota</th><th>Alamat</th><th>Aksi</th>
         </tr>
@@ -32,17 +63,21 @@ $jumlah = mysqli_num_rows($hasil);
 
             <td>
                 <a href="detai.php?id=<?php echo (int) $baris["id"]; ?>">Detail</a>
-                <form action="hapus.php" class="inline" method="post"
-                    onsubmit="return confirm('Yakin ingin menghapus data ini?');">
 
-                <input type="hidden" name="id" value="<?php echo (int) $baris["id"]; ?>">
-                <button type="submit">Hapus</button>
+                <a href="edit_anggota.php?id=<?= $baris['id']; ?>">Edit</a>
 
-                </form>
+                <form action="hapus_anggota.php" class="inline" method="post" onsubmit="return confirm('Yakin ingin menghapus data ini?')" ;>
+                        <input type="hidden" name="id" value="<?= $baris['id']; ?>">
+                        <button type="submit">Hapus</button>
+                    </form>
             </td>
+
+
         </tr>
         <?php } ?>
-    </table>
+    </table><br>
     <?php mysqli_free_result($hasil); ?>
+    
+    <button><a href="form_anggota.php">Kembali ke Form</a></button>
 </body>
 </html>

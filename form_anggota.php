@@ -30,6 +30,8 @@ $status = isset($_GET["status"]) ? $_GET["status"] : "";
         <p class="sukses">Data anggota berhasil disimpan.</p>
     <?php } ?>
 
+    <button><a href="data.php">Melihat Data Anggota</a></button>
+
     <form action="proses_anggota.php" method="post">
         <label for="no_anggota">Nomor Anggota</label>
         <input type="text" id="no_anggota" name="no_anggota">
