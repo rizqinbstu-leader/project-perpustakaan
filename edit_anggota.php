@@ -1,3 +1,9 @@
+<!-- 
+ Nama  : Rizqi Noor Barokah
+ Kelas : TI-2A
+ NIM   : 250202028
+-->
+
 <?php
 require_once "koneksi.php";
 

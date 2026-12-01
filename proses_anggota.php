@@ -5,7 +5,6 @@ NIM   : 250202028
 -->
 
 <?php
-// proses_edit.php - Memvalidasi data form edit, lalu menyimpannya dengan UPDATE
 
 // Halaman ini hanya boleh dibuka melalui pengiriman form (POST)
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
