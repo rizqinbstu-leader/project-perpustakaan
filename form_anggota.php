@@ -8,6 +8,7 @@ NIM   : 250202028
 // form_anggota.php - Form pendaftaran anggota perpustakaan kampus
 $status = isset($_GET["status"]) ? $_GET["status"] : "";
 ?>
+
 <!DOCTYPE html>
 <html lang="id">
 <head>

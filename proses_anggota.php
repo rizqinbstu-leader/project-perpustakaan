@@ -6,6 +6,7 @@ NIM   : 250202028
 
 <?php
 
+session_start();
 // Halaman ini hanya boleh dibuka melalui pengiriman form (POST)
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     header("Location: data.php");

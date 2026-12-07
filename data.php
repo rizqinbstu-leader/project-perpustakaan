@@ -1,10 +1,11 @@
-<!-- 
+<?php
+/*
  Nama  : Rizqi Noor Barokah
  Kelas : TI-2A
  NIM   : 250202028
--->
+*/
 
-<?php
+require_once "auth.php";
 require_once "koneksi.php";
 
 $sql = "SELECT * FROM anggota";
@@ -51,7 +52,10 @@ $jumlah = mysqli_num_rows($hasil);
     </style>
 </head>
 <body>
-    <h1>Data PHP</h1>
+    <h1>Data Anggota Perpustakaan</h1>
+
+    <button><a href="form_anggota.php">Tambah Anggota</a></button>
+    <br><br>
 
     <table>
         <tr> 
@@ -68,22 +72,20 @@ $jumlah = mysqli_num_rows($hasil);
             <td><?php echo htmlspecialchars($baris["alamat"]); ?></td>
 
             <td>
-                <a href="detai.php?id=<?php echo (int) $baris["id"]; ?>">Detail</a>
+                <a href="detail.php?id=<?php echo (int) $baris["id"]; ?>">Detail</a>
 
-                <a href="edit_anggota.php?id=<?= $baris['id']; ?>">Edit</a>
+                <a href="edit_anggota.php?id=<?php echo (int) $baris["id"]; ?>">Edit</a>
 
-                <form action="hapus_anggota.php" class="inline" method="post" onsubmit="return confirm('Yakin ingin menghapus data ini?')" ;>
-                        <input type="hidden" name="id" value="<?= $baris['id']; ?>">
-                        <button type="submit">Hapus</button>
-                    </form>
+                <form action="hapus_anggota.php" class="inline" method="post" onsubmit="return confirm('Yakin ingin menghapus data ini?')">
+                    <input type="hidden" name="id" value="<?php echo (int) $baris["id"]; ?>">
+                    <button type="submit">Hapus</button>
+                </form>
             </td>
-
-
         </tr>
         <?php } ?>
     </table><br>
     <?php mysqli_free_result($hasil); ?>
     
-    <button><a href="form_anggota.php">Kembali ke Form</a></button>
+    <button><a href="logout.php">Logout</a></button>
 </body>
 </html>

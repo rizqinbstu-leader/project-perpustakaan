@@ -1,30 +1,38 @@
-<?php
-require_once "koneksi.php";
+<!--
+Nama  : Rizqi Noor Barokah
+Kelas : TI-2A
+NIM   : 250202028 
+-->
 
-// Hanya boleh lewat pengiriman form (POST)
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+<?php
+
+session_start();
+// Halaman ini hanya boleh dibuka melalui pengiriman form (POST)
+if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     header("Location: data.php");
     exit;
 }
 
-// 1. Ambil data + trim (pakai ?? supaya tidak muncul warning jika field tidak terkirim)
-$id            = (int) ($_POST['id'] ?? 0);
-$no_anggota    = trim($_POST['no_anggota'] ?? "");
-$nama_lengkap  = trim($_POST['nama_lengkap'] ?? "");
-$email         = trim($_POST['email'] ?? "");
-$no_hp         = trim($_POST['no_hp'] ?? "");
-$jenis_anggota = trim($_POST['jenis_anggota'] ?? "");
-$alamat        = trim($_POST['alamat'] ?? "");
+// 1. Ambil data dan bersihkan spasi di awal/akhir
+$id            = isset($_POST["id"])            ? (int) $_POST["id"]            : 0;
+$no_anggota    = isset($_POST["no_anggota"])    ? trim($_POST["no_anggota"])    : "";
+$nama_lengkap  = isset($_POST["nama_lengkap"])  ? trim($_POST["nama_lengkap"])  : "";
+$email         = isset($_POST["email"])         ? trim($_POST["email"])         : "";
+$no_hp         = isset($_POST["no_hp"])         ? trim($_POST["no_hp"])         : "";
+$jenis_anggota = isset($_POST["jenis_anggota"]) ? trim($_POST["jenis_anggota"]) : "";
+$alamat        = isset($_POST["alamat"])        ? trim($_POST["alamat"])        : "";
 
-// 2. Validasi
-$errors = [];
-$daftar_jenis = ["Mahasiswa", "Dosen", "Tenaga Kependidikan"];
+// 2. Validasi di sisi server
+$daftar_jenis = array("Mahasiswa", "Dosen", "Tenaga Kependidikan");
+$errors = array();
 
+// ID: wajib dan valid
 if ($id <= 0) {
     $errors[] = "ID anggota tidak valid.";
 }
 
-if ($no_anggota === "") {
+// Nomor anggota: wajib, hanya angka, maksimal 15 digit
+if (empty($no_anggota)) {
     $errors[] = "Nomor anggota tidak boleh kosong.";
 } elseif (!ctype_digit($no_anggota)) {
     $errors[] = "Nomor anggota hanya boleh berisi angka.";
@@ -32,13 +40,15 @@ if ($no_anggota === "") {
     $errors[] = "Nomor anggota maksimal 15 digit.";
 }
 
-if ($nama_lengkap === "") {
+// Nama lengkap: wajib, maksimal 100 karakter
+if (empty($nama_lengkap)) {
     $errors[] = "Nama lengkap tidak boleh kosong.";
 } elseif (mb_strlen($nama_lengkap) > 100) {
     $errors[] = "Nama lengkap maksimal 100 karakter.";
 }
 
-if ($email === "") {
+// Email: wajib, format valid, maksimal 100 karakter
+if (empty($email)) {
     $errors[] = "Email tidak boleh kosong.";
 } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
     $errors[] = "Format email tidak valid.";
@@ -46,7 +56,8 @@ if ($email === "") {
     $errors[] = "Email maksimal 100 karakter.";
 }
 
-if ($no_hp === "") {
+// Nomor HP: wajib, hanya angka, 10 sampai 13 digit
+if (empty($no_hp)) {
     $errors[] = "Nomor HP tidak boleh kosong.";
 } elseif (!ctype_digit($no_hp)) {
     $errors[] = "Nomor HP hanya boleh berisi angka.";
@@ -54,40 +65,53 @@ if ($no_hp === "") {
     $errors[] = "Nomor HP harus 10 sampai 13 digit.";
 }
 
-if ($jenis_anggota === "") {
+// Jenis anggota: wajib dipilih dan harus salah satu pilihan yang sah
+if (empty($jenis_anggota)) {
     $errors[] = "Jenis anggota wajib dipilih.";
 } elseif (!in_array($jenis_anggota, $daftar_jenis, true)) {
     $errors[] = "Jenis anggota tidak valid.";
 }
 
-if ($alamat === "") {
+// Alamat: wajib
+if (empty($alamat)) {
     $errors[] = "Alamat tidak boleh kosong.";
 }
 
-// 3. Update ke database (hanya jika tidak ada error)
+// 3. Bila semua data valid, simpan perubahan ke database
+$berhasil = false;
 $pesan_db = "";
 
 if (empty($errors)) {
-    $query = "UPDATE anggota
-              SET no_anggota = ?, nama_lengkap = ?, email = ?, no_hp = ?, jenis_anggota = ?, alamat = ?
-              WHERE id = ?";
-    $stmt = mysqli_prepare($koneksi, $query);
+    require_once "koneksi.php";
+
+    $sql = "UPDATE anggota SET "
+         . "no_anggota = ?, nama_lengkap = ?, email = ?, "
+         . "no_hp = ?, jenis_anggota = ?, alamat = ? "
+         . "WHERE id = ?";
+    $stmt = mysqli_prepare($koneksi, $sql);
 
     if ($stmt) {
-        mysqli_stmt_bind_param($stmt, "ssssssi", $no_anggota, $nama_lengkap, $email, $no_hp, $jenis_anggota, $alamat, $id);
+        mysqli_stmt_bind_param(
+            $stmt, "ssssssi",
+            $no_anggota, $nama_lengkap, $email, $no_hp, $jenis_anggota, $alamat, $id
+        );
 
         if (mysqli_stmt_execute($stmt)) {
-            mysqli_stmt_close($stmt);
-            mysqli_close($koneksi);
-            header("Location: data.php?status=sukses");
-            exit;
+            $berhasil = true;
+        } else {
+            $pesan_db = mysqli_stmt_error($stmt);
         }
-        $pesan_db = mysqli_stmt_error($stmt);
         mysqli_stmt_close($stmt);
     } else {
         $pesan_db = mysqli_error($koneksi);
     }
     mysqli_close($koneksi);
+
+    // 4. Bila berhasil, kembali ke halaman data dengan notifikasi
+    if ($berhasil) {
+        header("Location: data.php?status=sukses");
+        exit;
+    }
 }
 ?>
 <!DOCTYPE html>
